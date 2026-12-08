@@ -1,9 +1,10 @@
-﻿<#
+<#
 .SYNOPSIS
-    Antigravity 跨平台一键配置安装脚本 (Windows PowerShell / PowerShell 7+)
+    Antigravity cross-platform one-click setup installer (Windows PowerShell 5.1 / PowerShell 7+).
 .DESCRIPTION
-    支持本地仓库运行与远程单行命令 (irm ... | iex) 执行。
-    支持 1-6 模块交互勾选或参数指定，覆盖前自动备份，并对 config.json 执行无损深度合并。
+    Supports both local repository execution and remote one-liner (irm ... | iex).
+    Supports interactive or parameterized selection of modules 1-6, automatic backup,
+    and lossless deep merge into config.json.
 #>
 param(
     [string]$Modules = $(if ($env:AGY_SETUP_MODULES) { $env:AGY_SETUP_MODULES } else { "" }),
@@ -27,7 +28,7 @@ if (-not $NoBackup -and $env:AGY_SETUP_NO_BACKUP -eq "1") { $NoBackup = $true }
 try {
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 } catch {
-    # 忽略受限环境下的 TLS 设置异常
+    # Ignore TLS configuration errors in restricted environments
 }
 
 function Write-Info { param([string]$Message) Write-Host "[INFO] $Message" -ForegroundColor Cyan }
@@ -151,7 +152,7 @@ function Parse-ModuleSelection {
     $selected = New-Object System.Collections.Generic.List[string]
     foreach ($t in $tokens) {
         if ($t -notin @("1", "2", "3", "4", "5", "6")) {
-            throw "无效的模块编号: '$t'（仅支持 1-6 或 all）"
+            throw "Invalid module id: '$t' (only 1-6 or all are supported)"
         }
         if (-not $selected.Contains($t)) {
             $selected.Add($t)
@@ -188,11 +189,11 @@ function Ensure-SourceFile {
     )
     $localPath = Join-Path $SourceRoot ($RelativePath -replace '/', '\')
     if ($IsRemote -and -not (Test-Path -LiteralPath $localPath)) {
-        Write-Info "下载文件: $RelativePath"
+        Write-Info "Downloading: $RelativePath"
         Download-RemoteFile -RepoSlug $RepoSlug -BranchRef $BranchRef -RelativePath $RelativePath -DestPath $localPath
     }
     if (-not (Test-Path -LiteralPath $localPath)) {
-        throw "找不到源文件: $localPath"
+        throw "Source file not found: $localPath"
     }
     return $localPath
 }
@@ -206,14 +207,14 @@ try {
         $sourceRoot = $PSScriptRoot
     } else {
         if ($Repo -like "*<YOUR_GITHUB_USERNAME>*") {
-            Write-Err "远程执行模式未指定有效的 GitHub 仓库地址。"
-            Write-Err "请先设置 `$env:AGY_SETUP_REPO = '你的用户名/antigravity-setup'，或先 git clone 到本地再运行 install.ps1。"
+            Write-Err "Remote mode requires a valid GitHub repository slug."
+            Write-Err "Set `$env:AGY_SETUP_REPO = '<owner>/<repo>' or clone the repository and run .\install.ps1."
             exit 1
         }
         $tempSourceDir = Join-Path ([System.IO.Path]::GetTempPath()) ("agy-setup-" + [guid]::NewGuid().ToString("N"))
         New-Item -ItemType Directory -Path $tempSourceDir -Force | Out-Null
         $sourceRoot = $tempSourceDir
-        Write-Info "远程模式: 从 $Repo ($Ref) 拉取 manifest.json..."
+        Write-Info "Remote mode: fetching manifest.json from $Repo ($Ref)..."
         Download-RemoteFile -RepoSlug $Repo -BranchRef $Ref -RelativePath "manifest.json" -DestPath (Join-Path $sourceRoot "manifest.json")
     }
 
@@ -227,19 +228,19 @@ try {
         $selectedIds = Parse-ModuleSelection -InputText $Modules
     } else {
         Write-Host ""
-        Write-Host "================ Antigravity 一键配置安装 ================" -ForegroundColor White
-        Write-Host "目标配置目录: $TargetDir"
-        Write-Host "请选择要安装的配置项（输入编号如 1,2,3 或输入 all 全选）："
+        Write-Host "================ Antigravity One-Click Setup ================" -ForegroundColor White
+        Write-Host "Target directory: $TargetDir"
+        Write-Host "Select modules to install (e.g. 1,2,3 or all):"
         foreach ($id in @("1", "2", "3", "4", "5", "6")) {
             $m = $manifest["modules"][$id]
             Write-Host ("  [{0}] {1} - {2}" -f $id, $m["name"], $m["description"])
         }
-        Write-Host "==========================================================" -ForegroundColor White
+        Write-Host "=============================================================" -ForegroundColor White
 
         while ($true) {
-            $answer = Read-Host "请输入选择 (如 all 或 1,2,3，输入 q 退出)"
+            $answer = Read-Host "Enter selection (all, 1,2,3, or q to quit)"
             if ($null -eq $answer -or $answer.Trim().ToLowerInvariant() -eq "q") {
-                Write-Warn "已取消安装。"
+                Write-Warn "Installation cancelled."
                 exit 0
             }
             try {
@@ -248,7 +249,7 @@ try {
                     $selectedIds = $parsed
                     break
                 }
-                Write-Warn "输入不能为空，请输入 1-6 的编号组合或 all。"
+                Write-Warn "Input cannot be empty. Enter 1-6 or all."
             } catch {
                 Write-Warn $_.Exception.Message
             }
@@ -256,9 +257,9 @@ try {
     }
 
     if ($DryRun) {
-        Write-Warn "当前为 DryRun 预演模式，不会写入或修改任何目标文件。"
+        Write-Warn "DryRun mode enabled: no target files will be modified."
     }
-    Write-Info ("已选择模块: " + ($selectedIds -join ", "))
+    Write-Info ("Selected modules: " + ($selectedIds -join ", "))
 
     $timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
     $backupRoot = Join-Path $TargetDir (".backups\" + $timestamp)
@@ -276,23 +277,23 @@ try {
     foreach ($id in $selectedIds) {
         $mod = $manifest["modules"][$id]
         $modType = $mod["type"]
-        Write-Info ("处理模块 [{0}] {1}..." -f $id, $mod["name"])
+        Write-Info ("Processing module [{0}] {1}..." -f $id, $mod["id"])
 
         switch ($modType) {
             "file" {
                 $srcPath = Ensure-SourceFile -SourceRoot $sourceRoot -IsRemote $isRemote -RepoSlug $Repo -BranchRef $Ref -RelativePath $mod["source"]
                 $destPath = Join-Path $TargetDir ($mod["target"] -replace '/', '\')
                 if ($DryRun) {
-                    Write-Info "[DryRun] 将部署文件: $destPath"
-                    $appliedItems.Add("[$id] $($mod['name']) (DryRun)")
+                    Write-Info "[DryRun] Would deploy file: $destPath"
+                    $appliedItems.Add("[$id] $($mod['id']) (DryRun)")
                 } else {
                     if (Backup-TargetFile -TargetRoot $TargetDir -FilePath $destPath -BackupRoot $backupRoot -IsDryRun:$DryRun -DisableBackup:$NoBackup) {
                         $backedUpFiles.Add($destPath)
                     }
                     $content = [System.IO.File]::ReadAllText($srcPath, [System.Text.Encoding]::UTF8)
                     Write-Utf8NoBomLf -FilePath $destPath -Content $content
-                    Write-Ok "已部署: $destPath"
-                    $appliedItems.Add("[$id] $($mod['name']) -> $destPath")
+                    Write-Ok "Deployed: $destPath"
+                    $appliedItems.Add("[$id] $($mod['id']) -> $destPath")
                 }
             }
 
@@ -305,15 +306,15 @@ try {
                     try {
                         $configData = Read-JsonAsMap -FilePath $configPath
                     } catch {
-                        throw "目标 config.json 解析失败，已中止以免覆盖损坏: $configPath ($($_.Exception.Message))"
+                        throw "Failed to parse existing config.json, aborting to avoid corruption: $configPath ($($_.Exception.Message))"
                     }
                 } else {
                     $configData = [ordered]@{}
                 }
 
                 if ($DryRun) {
-                    Write-Info "[DryRun] 将深度合并 $($templateSettings.Keys.Count) 项 userSettings 到: $configPath"
-                    $appliedItems.Add("[$id] $($mod['name']) (DryRun)")
+                    Write-Info "[DryRun] Would deep-merge $($templateSettings.Keys.Count) userSettings keys into: $configPath"
+                    $appliedItems.Add("[$id] $($mod['id']) (DryRun)")
                 } else {
                     if (Backup-TargetFile -TargetRoot $TargetDir -FilePath $configPath -BackupRoot $backupRoot -IsDryRun:$DryRun -DisableBackup:$NoBackup) {
                         $backedUpFiles.Add($configPath)
@@ -326,8 +327,8 @@ try {
                     }
                     Write-JsonAtomic -FilePath $configPath -Data $configData
                     $touchedUserSettings = $true
-                    Write-Ok "已深度合并 userSettings 到: $configPath"
-                    $appliedItems.Add("[$id] $($mod['name']) -> $configPath")
+                    Write-Ok "Merged userSettings into: $configPath"
+                    $appliedItems.Add("[$id] $($mod['id']) -> $configPath")
                 }
             }
 
@@ -335,24 +336,24 @@ try {
                 $cliTarget = $mod["cliTarget"]
                 $catalogId = $mod["catalogId"]
                 if ($SkipPlugins) {
-                    Write-Warn "已指定 -SkipPlugins，跳过安装插件 $cliTarget"
-                    $pendingManualHints.Add("插件 $($mod['name']): 可在客户端通过 catalog-id '$catalogId' 安装，或运行 'agy plugin install $cliTarget'")
+                    Write-Warn "Skipping plugin install (-SkipPlugins): $cliTarget"
+                    $pendingManualHints.Add("Plugin $($mod['pluginName']): install in client via catalog-id '$catalogId' or run 'agy plugin install $cliTarget'")
                 } elseif ($DryRun) {
-                    Write-Info "[DryRun] 将调用 agy plugin install $cliTarget"
-                    $appliedItems.Add("[$id] $($mod['name']) (DryRun)")
+                    Write-Info "[DryRun] Would run: agy plugin install $cliTarget"
+                    $appliedItems.Add("[$id] $($mod['id']) (DryRun)")
                 } elseif ($null -ne $agyCmd) {
-                    Write-Info "正在通过 agy CLI 安装插件: $cliTarget"
+                    Write-Info "Installing plugin via agy CLI: $cliTarget"
                     & $agyCmd.Source plugin install $cliTarget
                     if ($LASTEXITCODE -eq 0) {
-                        Write-Ok "插件安装完成: $cliTarget"
-                        $appliedItems.Add("[$id] $($mod['name'])")
+                        Write-Ok "Installed plugin: $cliTarget"
+                        $appliedItems.Add("[$id] $($mod['id'])")
                     } else {
-                        Write-Warn "agy plugin install 返回非零状态 ($LASTEXITCODE)，请稍后在客户端手动安装 ($catalogId)。"
-                        $pendingManualHints.Add("插件 $($mod['name']): 请在 Antigravity 中手动安装 (catalog-id: $catalogId)")
+                        Write-Warn "agy plugin install exited with $LASTEXITCODE. Install manually in client ($catalogId)."
+                        $pendingManualHints.Add("Plugin $($mod['pluginName']): install manually in Antigravity (catalog-id: $catalogId)")
                     }
                 } else {
-                    Write-Warn "未检测到 agy 命令，跳过 CLI 自动安装 $cliTarget。"
-                    $pendingManualHints.Add("插件 $($mod['name']): 请在 Antigravity 客户端一键安装 (catalog-id: $catalogId)")
+                    Write-Warn "agy CLI not found, skipping auto-install for $cliTarget."
+                    $pendingManualHints.Add("Plugin $($mod['pluginName']): install in Antigravity client (catalog-id: $catalogId)")
                 }
             }
 
@@ -362,26 +363,26 @@ try {
 
                 if (-not $SkipPlugins -and $null -ne $agyCmd) {
                     if ($DryRun) {
-                        Write-Info "[DryRun] 将执行 agy plugin enable $builtinName"
+                        Write-Info "[DryRun] Would run: agy plugin enable $builtinName"
                     } else {
-                        Write-Info "正在启用内置插件: $builtinName"
+                        Write-Info "Enabling built-in plugin: $builtinName"
                         & $agyCmd.Source plugin enable $builtinName
                         if ($LASTEXITCODE -eq 0) {
-                            Write-Ok "已启用内置插件: $builtinName"
-                            $appliedItems.Add("[$id] 内置插件 $builtinName")
+                            Write-Ok "Enabled built-in plugin: $builtinName"
+                            $appliedItems.Add("[$id] builtin $builtinName")
                         } else {
-                            Write-Warn "agy plugin enable $builtinName 返回状态 $LASTEXITCODE，回退写入 config.json。"
+                            Write-Warn "agy plugin enable $builtinName exited with $LASTEXITCODE, falling back to config.json."
                         }
                     }
                 } else {
                     if ($DryRun) {
-                        Write-Info "[DryRun] 将在 $configPath 中启用 plugins.$builtinName.enabled = true"
+                        Write-Info "[DryRun] Would set plugins.$builtinName.enabled = true in $configPath"
                     } else {
                         if (Test-Path -LiteralPath $configPath) {
                             try {
                                 $configData = Read-JsonAsMap -FilePath $configPath
                             } catch {
-                                throw "目标 config.json 解析失败，已中止以免覆盖损坏: $configPath ($($_.Exception.Message))"
+                                throw "Failed to parse existing config.json, aborting to avoid corruption: $configPath ($($_.Exception.Message))"
                             }
                         } else {
                             $configData = [ordered]@{}
@@ -399,15 +400,15 @@ try {
                             }
                             $configData["plugins"][$builtinName]["enabled"] = $true
                             Write-JsonAtomic -FilePath $configPath -Data $configData
-                            Write-Ok "已在 config.json 中启用内置插件: $builtinName"
+                            Write-Ok "Enabled built-in plugin in config.json: $builtinName"
                         } else {
-                            Write-Info "内置插件 $builtinName 已处于启用状态。"
+                            Write-Info "Built-in plugin $builtinName is already enabled."
                         }
-                        $appliedItems.Add("[$id] 内置插件 $builtinName")
+                        $appliedItems.Add("[$id] builtin $builtinName")
                     }
                 }
 
-                # 处理 mcp_config.json 模板（仅在不存在或为空白时写入）
+                # Initialize mcp_config.json only when missing or whitespace-only
                 $mcpSrc = Ensure-SourceFile -SourceRoot $sourceRoot -IsRemote $isRemote -RepoSlug $Repo -BranchRef $Ref -RelativePath $mod["source"]
                 $mcpDest = Join-Path $TargetDir ($mod["target"] -replace '/', '\')
                 $needWriteMcp = $true
@@ -415,13 +416,13 @@ try {
                     $existingMcp = [System.IO.File]::ReadAllText($mcpDest, [System.Text.Encoding]::UTF8)
                     if (-not [string]::IsNullOrWhiteSpace($existingMcp)) {
                         $needWriteMcp = $false
-                        Write-Info "检测到已有非空 mcp_config.json，保留原配置不覆盖: $mcpDest"
-                        $appliedItems.Add("[$id] mcp_config.json (已保留现有配置)")
+                        Write-Info "Existing non-empty mcp_config.json preserved: $mcpDest"
+                        $appliedItems.Add("[$id] mcp_config.json (existing preserved)")
                     }
                 }
                 if ($needWriteMcp) {
                     if ($DryRun) {
-                        Write-Info "[DryRun] 将初始化 MCP 模板: $mcpDest"
+                        Write-Info "[DryRun] Would initialize MCP template: $mcpDest"
                         $appliedItems.Add("[$id] mcp_config.json (DryRun)")
                     } else {
                         if (Backup-TargetFile -TargetRoot $TargetDir -FilePath $mcpDest -BackupRoot $backupRoot -IsDryRun:$DryRun -DisableBackup:$NoBackup) {
@@ -429,7 +430,7 @@ try {
                         }
                         $mcpContent = [System.IO.File]::ReadAllText($mcpSrc, [System.Text.Encoding]::UTF8)
                         Write-Utf8NoBomLf -FilePath $mcpDest -Content $mcpContent
-                        Write-Ok "已初始化 MCP 模板: $mcpDest"
+                        Write-Ok "Initialized MCP template: $mcpDest"
                         $appliedItems.Add("[$id] mcp_config.json -> $mcpDest")
                     }
                 }
@@ -438,25 +439,25 @@ try {
     }
 
     Write-Host ""
-    Write-Host "================ 安装汇总 ================" -ForegroundColor White
+    Write-Host "================ Setup Summary ================" -ForegroundColor White
     if ($appliedItems.Count -gt 0) {
         foreach ($item in $appliedItems) {
             Write-Host "  * $item" -ForegroundColor Green
         }
     }
     if ($backedUpFiles.Count -gt 0) {
-        Write-Host "备份目录: $backupRoot" -ForegroundColor Cyan
+        Write-Host "Backup directory: $backupRoot" -ForegroundColor Cyan
     }
     if ($pendingManualHints.Count -gt 0) {
-        Write-Host "后续手动操作提示:" -ForegroundColor Yellow
+        Write-Host "Manual follow-up hints:" -ForegroundColor Yellow
         foreach ($hint in $pendingManualHints) {
             Write-Host "  - $hint" -ForegroundColor Yellow
         }
     }
     if ($touchedUserSettings -and -not $DryRun) {
-        Write-Warn "提示: 如 Antigravity 桌面端正在运行，建议重启客户端以使 userSettings 生效。"
+        Write-Warn "Note: Restart Antigravity desktop app if running so userSettings take effect."
     }
-    Write-Host "==========================================" -ForegroundColor White
+    Write-Host "===============================================" -ForegroundColor White
 } finally {
     if ($tempSourceDir -and (Test-Path -LiteralPath $tempSourceDir)) {
         Remove-Item -LiteralPath $tempSourceDir -Recurse -Force -ErrorAction SilentlyContinue
