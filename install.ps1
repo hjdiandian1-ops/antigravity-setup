@@ -5,7 +5,6 @@
     支持本地仓库运行与远程单行命令 (irm ... | iex) 执行。
     支持 1-6 模块交互勾选或参数指定，覆盖前自动备份，并对 config.json 执行无损深度合并。
 #>
-[CmdletBinding()]
 param(
     [string]$Modules = $(if ($env:AGY_SETUP_MODULES) { $env:AGY_SETUP_MODULES } else { "" }),
     [switch]$All,
