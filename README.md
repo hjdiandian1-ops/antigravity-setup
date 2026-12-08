@@ -1,6 +1,6 @@
 # Antigravity Setup
 
-跨平台（Windows / macOS / Linux）的 Antigravity 个人全局配置一键部署仓库。支持在 **Antigravity 对话框直接贴入仓库链接一键引导安装**，也支持 **终端单行远程命令** 与 **Git Clone 本地安装**，可自由勾选 `1-7` 配置模块。
+跨平台（Windows / macOS / Linux）的 Antigravity 个人全局配置一键部署仓库。支持在 **Antigravity 对话框直接贴入仓库链接一键引导安装**，也支持 **终端单行远程命令** 与 **Git Clone 本地安装**，可自由勾选 `1-8` 配置模块。
 
 > [!IMPORTANT]
 > **安全与隐私承诺**：本仓库采用严格的白名单脱敏机制，不包含任何 API Key、Token、账号信息、设备主机名、设备 ID、本地用户绝对路径或与本机外部软件绑定的私有插件。
@@ -9,11 +9,11 @@
 
 ---
 
-## 模块清单（1–7 可自由组合）
+## 模块清单（1–8 可自由组合）
 
 | 编号 | 模块名称 | 说明 | 目标位置 / 动作 |
 | :--- | :--- | :--- | :--- |
-| `[0]` | **以上全都要（推荐）** | 交互菜单中**直接按回车**或输入 `0` / `all`，一键全量配置下面 `1–7` 项 | 全量执行 `1–7` |
+| `[0]` | **以上全都要（推荐）** | 交互菜单中**直接按回车**或输入 `0` / `all`，一键全量配置下面 `1–8` 项 | 全量执行 `1–8` |
 | `[1]` | 全局中文语言规范 Rule | 默认使用简体中文交流、编写计划与代码注释（保留技术术语原文） | `~/.gemini/config/rules/chinese-language.md` |
 | `[2]` | 通用工程与安全规范 Rule | 先定方案再改大代码、最小改动原则、严禁硬编码密钥、验证交付规范 | `~/.gemini/config/rules/global-rules.md` |
 | `[3]` | 用户偏好 `userSettings` | 深度合并权限、自动执行、主题与 Remote Control 等 8 项偏好，完整保留目标机已有键 | `~/.gemini/config/config.json` |
@@ -21,6 +21,7 @@
 | `[5]` | 官方插件 Gemini API | 安装官方 Gemini API 文档检索与 SDK/CLI 技能插件 | `gemini-api@antigravity-plugins-official` |
 | `[6]` | 内置 Swarm 开关与全局 MCP 模板 | 启用内置 `swarm`；仅当 `mcp_config.json` 不存在或为空时写入空模板 | `swarm` + `~/.gemini/config/mcp_config.json` |
 | `[7]` | Antigravity Context Viewer (`AGY-Context`) | 克隆并安装开源上下文与 Token 监控工具（Windows/Linux 持久化安装，macOS 推荐免改盘 `watch`，需 `git` 与 `node`） | `~/.gemini/tools/antigravity-context-viewer` |
+| `[8]` | HTML 侧边栏直接渲染规范 Rule | 轻量可预览 HTML 默认生成 HTML Artifact，遵循宿主主题变量与 CSP 约束，确保侧边栏直接渲染网页 | `~/.gemini/config/rules/html-preview.md` |
 
 ---
 
@@ -30,16 +31,16 @@
 
 ### 方式一：在 Antigravity 对话框直接一键配置（推荐）
 
-**小白一键全装（我全都要，不用再选 1–7）：**
+**小白一键全装（我全都要，不用再选 1–8）：**
 
 ```text
-请阅读 https://github.com/hjdiandian1-ops/antigravity-setup 仓库的 AGENTS.md，帮我一键全量安装配置 1-7 项（我全都要），并帮我只读扫描一下本机是否有 Claude Code/Cursor/Codex/Gemini CLI 配置可迁移。
+请阅读 https://github.com/hjdiandian1-ops/antigravity-setup 仓库的 AGENTS.md，帮我一键全量安装配置 1-8 项（我全都要），并帮我只读扫描一下本机是否有 Claude Code/Cursor/Codex/Gemini CLI 配置可迁移。
 ```
 
-**按需挑选（先看清单再选 `0` 或 `1-7` 组合）：**
+**按需挑选（先看清单再选 `0` 或 `1-8` 组合）：**
 
 ```text
-请阅读 https://github.com/hjdiandian1-ops/antigravity-setup 仓库的 AGENTS.md，帮我配置本机 Antigravity（先让我选择 0 或 1-7 配置项）。
+请阅读 https://github.com/hjdiandian1-ops/antigravity-setup 仓库的 AGENTS.md，帮我配置本机 Antigravity（先让我选择 0 或 1-8 配置项）。
 ```
 
 Agent 会读取仓库中的 `AGENTS.md`，自动备份并安全合并本地配置文件，对官方插件弹出可视化安装卡片，并按平台安全引导安装 Context Viewer。
@@ -50,7 +51,7 @@ Agent 会读取仓库中的 `AGENTS.md`，自动备份并安全合并本地配�
 
 #### Windows (PowerShell 5.1 / PowerShell 7+)
 
-**一键全装 1-7（最省事）：**
+**一键全装 1-8（最省事）：**
 
 ```powershell
 $env:AGY_SETUP_ALL="1"; irm https://raw.githubusercontent.com/hjdiandian1-ops/antigravity-setup/main/install.ps1 | iex
@@ -70,7 +71,7 @@ $env:AGY_SETUP_MODULES="1,2,3"; irm https://raw.githubusercontent.com/hjdiandian
 
 #### macOS / Linux (Bash)
 
-**一键全装 1-7（最省事）：**
+**一键全装 1-8（最省事）：**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/hjdiandian1-ops/antigravity-setup/main/install.sh | bash -s -- --all
@@ -101,7 +102,7 @@ cd antigravity-setup
 
 ```powershell
 .\install.ps1                       # 交互式菜单
-.\install.ps1 -All                  # 一键安装全部 1-7 项
+.\install.ps1 -All                  # 一键安装全部 1-8 项
 .\install.ps1 -Modules "1,2,3"      # 按需组合安装
 .\install.ps1 -All -DryRun          # 预演模式，不修改任何文件
 .\install.ps1 -All -SkipPlugins     # 仅部署文件与 config.json，跳过插件 CLI
@@ -111,7 +112,7 @@ cd antigravity-setup
 
 ```bash
 bash install.sh                     # 交互式菜单
-bash install.sh --all               # 一键安装全部 1-7 项
+bash install.sh --all               # 一键安装全部 1-8 项
 bash install.sh --modules 1,2,3     # 按需组合安装
 bash install.sh --all --dry-run     # 预演模式，不修改任何文件
 bash install.sh --all --skip-plugins

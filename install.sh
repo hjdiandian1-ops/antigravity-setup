@@ -32,7 +32,7 @@ usage() {
 
 选项:
   --modules <list>      指定要安装的模块编号，如 "0"(全选)、"1,2,3" 或 "all"
-  --all                 安装全部 1-7 模块
+  --all                 安装全部 1-8 模块
   --dry-run             仅预演，不修改任何目标文件
   --target-dir <dir>    指定目标配置目录 (默认: ~/.gemini/config)
   --repo <owner/repo>   远程模式 GitHub 仓库 (默认读取 AGY_SETUP_REPO)
@@ -167,7 +167,7 @@ parse_selection() {
     return 1
   fi
   if [ "$lower" = "all" ] || [ "$lower" = "0" ]; then
-    printf '1 2 3 4 5 6 7\n'
+    printf '1 2 3 4 5 6 7 8\n'
     return 0
   fi
   local normalized
@@ -177,17 +177,17 @@ parse_selection() {
   for tok in $normalized; do
     case "$tok" in
       0)
-        printf '1 2 3 4 5 6 7\n'
+        printf '1 2 3 4 5 6 7 8\n'
         return 0
         ;;
-      1|2|3|4|5|6|7)
+      1|2|3|4|5|6|7|8)
         case " $out " in
           *" $tok "*) ;;
           *) out="${out}${out:+ }$tok" ;;
         esac
         ;;
       *)
-        err "无效的模块编号: '$tok'（仅支持 0、1-7 或 all）"
+        err "无效的模块编号: '$tok'（仅支持 0、1-8 或 all）"
         return 1
         ;;
     esac
@@ -198,14 +198,14 @@ parse_selection() {
 
 SELECTED_LIST=""
 if [ "$ALL_FLAG" = "1" ]; then
-  SELECTED_LIST="1 2 3 4 5 6 7"
+  SELECTED_LIST="1 2 3 4 5 6 7 8"
 elif [ -n "$MODULES" ]; then
   SELECTED_LIST="$(parse_selection "$MODULES")"
 else
   printf '\n================ Antigravity 一键配置安装 ================\n'
   printf '目标配置目录: %s\n' "$TARGET_DIR"
   printf '请选择要安装的配置项（直接回车或输入 0/all 全选，也可输入如 1,2,3）：\n'
-  printf '  [0] 以上全都要（推荐，一键安装全部 1-7 项）\n'
+  printf '  [0] 以上全都要（推荐，一键安装全部 1-8 项）\n'
   printf '  [1] 全局中文语言规范 Rule\n'
   printf '  [2] 通用工程与安全规范 Rule\n'
   printf '  [3] 用户偏好 userSettings（深度合并，保留已有键）\n'
@@ -213,6 +213,7 @@ else
   printf '  [5] 官方插件 Gemini API\n'
   printf '  [6] 内置 Swarm 开关与全局 MCP 模板\n'
   printf '  [7] Antigravity Context Viewer (AGY-Context 上下文监控)\n'
+  printf '  [8] HTML 侧边栏直接渲染规范 Rule\n'
   printf '==========================================================\n'
 
   if [ ! -r /dev/tty ] && [ ! -t 0 ]; then
@@ -233,7 +234,7 @@ else
       exit 0
     fi
     if [ -z "$answer_trim" ]; then
-      SELECTED_LIST="1 2 3 4 5 6 7"
+      SELECTED_LIST="1 2 3 4 5 6 7 8"
       break
     fi
     if SELECTED_LIST="$(parse_selection "$answer")"; then
@@ -628,6 +629,10 @@ for id in $SELECTED_LIST; do
           fi
         fi
       fi
+      ;;
+    8)
+      info "处理模块 [8] HTML 侧边栏直接渲染规范 Rule..."
+      deploy_file "config/rules/html-preview.md" "rules/html-preview.md" "[8] HTML 侧边栏直接渲染规范 Rule"
       ;;
   esac
 done

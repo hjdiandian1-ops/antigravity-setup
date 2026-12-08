@@ -36,7 +36,8 @@ Write-Host "[INFO] 源配置目录: $SourceDir" -ForegroundColor Cyan
 # 1. 同步白名单规则文件
 foreach ($ruleMap in @(
     @{ src = "rules\chinese-language.md"; dst = "config\rules\chinese-language.md" },
-    @{ src = "rules\global-rules.md"; dst = "config\rules\global-rules.md" }
+    @{ src = "rules\global-rules.md"; dst = "config\rules\global-rules.md" },
+    @{ src = "rules\html-preview.md"; dst = "config\rules\html-preview.md" }
 )) {
     $srcFile = Join-Path $SourceDir $ruleMap.src
     $dstFile = Join-Path $repoRoot $ruleMap.dst

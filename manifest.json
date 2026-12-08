@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "defaultRepo": "hjdiandian1-ops/antigravity-setup",
   "defaultRef": "main",
   "userSettingsWhitelist": [
@@ -73,6 +73,14 @@
       "type": "externalTool",
       "repository": "https://github.com/elviscjn-cjn/antigravity-context-viewer",
       "installSubdir": "tools/antigravity-context-viewer"
+    },
+    "8": {
+      "id": "rule-html-preview",
+      "name": "HTML 侧边栏直接渲染规范 Rule",
+      "description": "轻量可预览 HTML 默认生成 HTML Artifact，确保侧边栏直接渲染页面而非显示源码",
+      "type": "file",
+      "source": "config/rules/html-preview.md",
+      "target": "rules/html-preview.md"
     }
   }
 }

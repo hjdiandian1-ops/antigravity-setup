@@ -41,7 +41,8 @@ echo "[INFO] 源配置目录: $SOURCE_DIR"
 
 for pair in \
   "rules/chinese-language.md:config/rules/chinese-language.md" \
-  "rules/global-rules.md:config/rules/global-rules.md"
+  "rules/global-rules.md:config/rules/global-rules.md" \
+  "rules/html-preview.md:config/rules/html-preview.md"
 do
   src_rel="${pair%%:*}"
   dst_rel="${pair##*:}"

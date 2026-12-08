@@ -4,10 +4,10 @@
 
 ## 1. 确认安装范围（支持“我全都要”快速通道）
 
-- **快速通道**：如果用户在首句已经明确表示**“我全都要 / 全量安装 / 全部配置 / 选 0”**，无需再让用户二次挑选 1–7，直接按第 2–4 步全量执行 `1–7`！
-- **按需确认**：如果用户未说明要装全部，不要未经询问直接全量覆盖本机配置，先列出以下清单请用户回复编号（直接回复 **`0` / `all` 表示以上全都要**，或回复如 `1,2,3,7` 按需组合）：
+- **快速通道**：如果用户在首句已经明确表示**“我全都要 / 全量安装 / 全部配置 / 选 0”**，无需再让用户二次挑选 1–8，直接按第 2–4 步全量执行 `1–8`！
+- **按需确认**：如果用户未说明要装全部，不要未经询问直接全量覆盖本机配置，先列出以下清单请用户回复编号（直接回复 **`0` / `all` 表示以上全都要**，或回复如 `1,2,3,8` 按需组合）：
 
-0. **以上全都要（推荐：一键安装全部 1–7 项）**
+0. **以上全都要（推荐：一键安装全部 1–8 项）**
 1. **全局中文语言规范 Rule** (`config/rules/chinese-language.md` → `~/.gemini/config/rules/chinese-language.md`)
 2. **通用工程与安全规范 Rule** (`config/rules/global-rules.md` → `~/.gemini/config/rules/global-rules.md`)
 3. **用户偏好 `userSettings`**（深度合并至 `~/.gemini/config/config.json`，含 Turbo 权限、自动执行策略、浅色主题与 Remote Control，保留目标设备已有字段）
@@ -15,8 +15,9 @@
 5. **官方插件 Gemini API** (`antigravity-plugins-official/plugin/gemini-api`)
 6. **内置 Swarm 开关与全局 MCP 模板**（启用内置 `swarm`；若 `~/.gemini/config/mcp_config.json` 不存在或为空则写入空模板，已有非空配置则原样保留）
 7. **Antigravity Context Viewer (`AGY-Context`)**（克隆 `https://github.com/elviscjn-cjn/antigravity-context-viewer` 到 `~/.gemini/tools/antigravity-context-viewer`，提供上下文用量、额度看板与生成速度监控）
+8. **HTML 侧边栏直接渲染规范 Rule** (`config/rules/html-preview.md` → `~/.gemini/config/rules/html-preview.md`)
 
-## 2. 部署文件类与配置类模块（1、2、3、6 中的 MCP）
+## 2. 部署文件类与配置类模块（1、2、3、6 中的 MCP、8）
 
 1. 若本机已将仓库克隆到本地，直接进入仓库根目录执行对应平台脚本；否则从仓库 `raw` 地址下载并执行安装脚本（文件类优先交由脚本完成备份与无损合并，避免直接覆盖用户原有的 `config.json`）：
    - **Windows (PowerShell)**：
