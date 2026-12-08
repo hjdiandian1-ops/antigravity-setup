@@ -1,6 +1,6 @@
 # Antigravity Setup
 
-跨平台（Windows / macOS / Linux）的 Antigravity 个人全局配置一键部署仓库。支持在 **Antigravity 对话框直接贴入仓库链接一键引导安装**，也支持 **终端单行远程命令** 与 **Git Clone 本地安装**，可自由勾选 `1-6` 配置模块。
+跨平台（Windows / macOS / Linux）的 Antigravity 个人全局配置一键部署仓库。支持在 **Antigravity 对话框直接贴入仓库链接一键引导安装**，也支持 **终端单行远程命令** 与 **Git Clone 本地安装**，可自由勾选 `1-7` 配置模块。
 
 > [!IMPORTANT]
 > **安全与隐私承诺**：本仓库采用严格的白名单脱敏机制，不包含任何 API Key、Token、账号信息、设备主机名、设备 ID、本地用户绝对路径或与本机外部软件绑定的私有插件。
@@ -9,7 +9,7 @@
 
 ---
 
-## 模块清单（1–6 可自由组合）
+## 模块清单（1–7 可自由组合）
 
 | 编号 | 模块名称 | 说明 | 目标位置 / 动作 |
 | :--- | :--- | :--- | :--- |
@@ -19,6 +19,7 @@
 | `[4]` | 官方插件 Chrome DevTools | 安装官方 Chrome DevTools 调试、性能与无障碍分析插件 | `chrome-devtools-plugin@antigravity-plugins-official` |
 | `[5]` | 官方插件 Gemini API | 安装官方 Gemini API 文档检索与 SDK/CLI 技能插件 | `gemini-api@antigravity-plugins-official` |
 | `[6]` | 内置 Swarm 开关与全局 MCP 模板 | 启用内置 `swarm`；仅当 `mcp_config.json` 不存在或为空时写入空模板 | `swarm` + `~/.gemini/config/mcp_config.json` |
+| `[7]` | Antigravity Context Viewer (`AGY-Context`) | 克隆并安装开源上下文与 Token 监控工具（Windows/Linux 持久化安装，macOS 推荐免改盘 `watch`，需 `git` 与 `node`） | `~/.gemini/tools/antigravity-context-viewer` |
 
 ---
 
@@ -31,10 +32,10 @@
 在新设备的 Antigravity 对话框中，直接粘贴以下提示词：
 
 ```text
-请阅读 https://github.com/hjdiandian1-ops/antigravity-setup 仓库的 AGENTS.md，帮我一键配置本机 Antigravity（先让我选择 1-6 配置项）。
+请阅读 https://github.com/hjdiandian1-ops/antigravity-setup 仓库的 AGENTS.md，帮我一键配置本机 Antigravity（先让我选择 1-7 配置项）。
 ```
 
-Agent 会读取仓库中的 `AGENTS.md`，引导你勾选 `1-6` 模块，自动备份并安全合并本地配置文件，同时对官方插件弹出可视化安装卡片。
+Agent 会读取仓库中的 `AGENTS.md`，引导你勾选 `1-7` 模块，自动备份并安全合并本地配置文件，对官方插件弹出可视化安装卡片，并按平台安全引导安装 Context Viewer。
 
 ---
 
@@ -42,7 +43,7 @@ Agent 会读取仓库中的 `AGENTS.md`，引导你勾选 `1-6` 模块，自动�
 
 #### Windows (PowerShell 5.1 / PowerShell 7+)
 
-交互式选择 `1-6` 模块（支持输入 `all` 或 `1,2,3`）：
+交互式选择 `1-7` 模块（支持输入 `all` 或 `1,2,3,7`）：
 
 ```powershell
 irm https://raw.githubusercontent.com/hjdiandian1-ops/antigravity-setup/main/install.ps1 | iex
@@ -51,7 +52,7 @@ irm https://raw.githubusercontent.com/hjdiandian1-ops/antigravity-setup/main/ins
 非交互指定模块（例如全选或仅选 `1,2,3`）：
 
 ```powershell
-# 全选 1-6
+# 全选 1-7
 $env:AGY_SETUP_ALL="1"; irm https://raw.githubusercontent.com/hjdiandian1-ops/antigravity-setup/main/install.ps1 | iex
 
 # 仅安装 1,2,3
@@ -60,7 +61,7 @@ $env:AGY_SETUP_MODULES="1,2,3"; irm https://raw.githubusercontent.com/hjdiandian
 
 #### macOS / Linux (Bash)
 
-交互式选择 `1-6` 模块：
+交互式选择 `1-7` 模块：
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/hjdiandian1-ops/antigravity-setup/main/install.sh | bash
@@ -69,7 +70,7 @@ curl -fsSL https://raw.githubusercontent.com/hjdiandian1-ops/antigravity-setup/m
 非交互指定模块：
 
 ```bash
-# 全选 1-6
+# 全选 1-7
 curl -fsSL https://raw.githubusercontent.com/hjdiandian1-ops/antigravity-setup/main/install.sh | bash -s -- --all
 
 # 仅安装 1,2,3
@@ -89,7 +90,7 @@ cd antigravity-setup
 
 ```powershell
 .\install.ps1                       # 交互式菜单
-.\install.ps1 -All                  # 一键安装全部 1-6 项
+.\install.ps1 -All                  # 一键安装全部 1-7 项
 .\install.ps1 -Modules "1,2,3"      # 按需组合安装
 .\install.ps1 -All -DryRun          # 预演模式，不修改任何文件
 .\install.ps1 -All -SkipPlugins     # 仅部署文件与 config.json，跳过插件 CLI
@@ -99,7 +100,7 @@ cd antigravity-setup
 
 ```bash
 bash install.sh                     # 交互式菜单
-bash install.sh --all               # 一键安装全部 1-6 项
+bash install.sh --all               # 一键安装全部 1-7 项
 bash install.sh --modules 1,2,3     # 按需组合安装
 bash install.sh --all --dry-run     # 预演模式，不修改任何文件
 bash install.sh --all --skip-plugins
@@ -109,6 +110,21 @@ bash install.sh --all --skip-plugins
 - 覆盖任何已存在的目标文件前，会自动将原文件备份至 `~/.gemini/config/.backups/<时间戳>/`。
 - 合并 `config.json` 时采用临时文件原子替换（Unix 下自动设为 `0600` 权限），完整保留新设备原有的 `plugins`、`sidecars` 及不在白名单中的设备专属字段。
 - `mcp_config.json` 仅在不存在或为空白时写入空模板，不会覆盖新设备已有的 MCP 服务配置。
+
+---
+
+## 可选进阶：迁移 Claude Code / Cursor / Codex / Gemini CLI 已有配置
+
+如果新设备此前还使用过 Claude Code、Cursor、Codex 或 Gemini CLI，可直接将下面这段提示词粘贴到 Antigravity 对话框，调用内置的 `migrate-agent-settings` 迁移技能安全合并为独立插件（可随时整体开关或删除，且不触碰原工具文件）：
+
+```text
+请调用内置的 migrate-agent-settings 迁移技能，扫描我电脑里 Claude Code、Cursor、Codex 和 Gemini CLI 现有的 MCP 服务器、技能（Skills）、斜杠命令、子 Agent 和规则文件，准备将它们合并迁移成一个新的反重力独立插件。
+
+要求：
+1. 第一步先只做只读扫描，把发现的配置清单以及将跳过的内容汇总给我确认，等我确认后再执行写入；
+2. 绝对不要修改、移动或删除原工具的任何源文件；
+3. 对话中严禁明文打印任何 API Key、Token 等敏感凭据。
+```
 
 ---
 

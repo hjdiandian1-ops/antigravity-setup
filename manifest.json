@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "defaultRepo": "hjdiandian1-ops/antigravity-setup",
   "defaultRef": "main",
   "userSettingsWhitelist": [
@@ -65,6 +65,14 @@
       "builtinPlugin": "swarm",
       "source": "config/mcp/mcp_config.template.json",
       "target": "mcp_config.json"
+    },
+    "7": {
+      "id": "context-viewer",
+      "name": "Antigravity Context Viewer (AGY-Context 上下文监控)",
+      "description": "克隆并安装开源上下文与 Token 监控工具 (Windows 持久化安装 / macOS 推荐免改盘 watch)",
+      "type": "externalTool",
+      "repository": "https://github.com/elviscjn-cjn/antigravity-context-viewer",
+      "installSubdir": "tools/antigravity-context-viewer"
     }
   }
 }

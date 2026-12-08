@@ -3,7 +3,7 @@
     Antigravity cross-platform one-click setup installer (Windows PowerShell 5.1 / PowerShell 7+).
 .DESCRIPTION
     Supports both local repository execution and remote one-liner (irm ... | iex).
-    Supports interactive or parameterized selection of modules 1-6, automatic backup,
+    Supports interactive or parameterized selection of modules 1-7, automatic backup,
     and lossless deep merge into config.json.
 #>
 param(
@@ -146,13 +146,13 @@ function Parse-ModuleSelection {
         return $null
     }
     if ($trimmed.ToLowerInvariant() -eq "all") {
-        return @("1", "2", "3", "4", "5", "6")
+        return @("1", "2", "3", "4", "5", "6", "7")
     }
     $tokens = $trimmed -split '[\s,;]+' | Where-Object { $_ -ne "" }
     $selected = New-Object System.Collections.Generic.List[string]
     foreach ($t in $tokens) {
-        if ($t -notin @("1", "2", "3", "4", "5", "6")) {
-            throw "Invalid module id: '$t' (only 1-6 or all are supported)"
+        if ($t -notin @("1", "2", "3", "4", "5", "6", "7")) {
+            throw "Invalid module id: '$t' (only 1-7 or all are supported)"
         }
         if (-not $selected.Contains($t)) {
             $selected.Add($t)
@@ -232,7 +232,7 @@ try {
 
     $selectedIds = @()
     if ($All) {
-        $selectedIds = @("1", "2", "3", "4", "5", "6")
+        $selectedIds = @("1", "2", "3", "4", "5", "6", "7")
     } elseif (-not [string]::IsNullOrWhiteSpace($Modules)) {
         $selectedIds = Parse-ModuleSelection -InputText $Modules
     } else {
@@ -240,7 +240,7 @@ try {
         Write-Host "================ Antigravity One-Click Setup ================" -ForegroundColor White
         Write-Host "Target directory: $TargetDir"
         Write-Host "Select modules to install (e.g. 1,2,3 or all):"
-        foreach ($id in @("1", "2", "3", "4", "5", "6")) {
+        foreach ($id in @("1", "2", "3", "4", "5", "6", "7")) {
             $m = $manifest["modules"][$id]
             Write-Host ("  [{0}] {1} - {2}" -f $id, $m["name"], $m["description"])
         }
@@ -258,7 +258,7 @@ try {
                     $selectedIds = $parsed
                     break
                 }
-                Write-Warn "Input cannot be empty. Enter 1-6 or all."
+                Write-Warn "Input cannot be empty. Enter 1-7 or all."
             } catch {
                 Write-Warn $_.Exception.Message
             }
@@ -441,6 +441,65 @@ try {
                         Write-Utf8NoBomLf -FilePath $mcpDest -Content $mcpContent
                         Write-Ok "Initialized MCP template: $mcpDest"
                         $appliedItems.Add("[$id] mcp_config.json -> $mcpDest")
+                    }
+                }
+            }
+
+            "externalTool" {
+                $repoUrl = $mod["repository"]
+                $installSubdir = $mod["installSubdir"]
+                $parentBase = Split-Path -Parent $TargetDir
+                if ([string]::IsNullOrWhiteSpace($parentBase)) { $parentBase = $TargetDir }
+                $toolDir = Join-Path $parentBase ($installSubdir -replace '/', '\')
+
+                if ($SkipPlugins) {
+                    Write-Warn "Skipping external tool install (-SkipPlugins): $($mod['id'])"
+                    $pendingManualHints.Add("Context Viewer: git clone --depth 1 $repoUrl `"$toolDir`" && cd `"$toolDir`" && node cli.js install")
+                } elseif ($DryRun) {
+                    Write-Info "[DryRun] Would clone $repoUrl into $toolDir and run 'node cli.js install'"
+                    $appliedItems.Add("[$id] $($mod['id']) (DryRun)")
+                } else {
+                    $gitCmd = Get-Command "git" -ErrorAction SilentlyContinue
+                    $nodeCmd = Get-Command "node" -ErrorAction SilentlyContinue
+                    if ($null -eq $gitCmd -or $null -eq $nodeCmd) {
+                        Write-Warn "git or node not found, skipping auto-install for $($mod['id'])."
+                        $pendingManualHints.Add("Context Viewer (requires git and node): git clone --depth 1 $repoUrl `"$toolDir`" && cd `"$toolDir`" && node cli.js install")
+                    } else {
+                        $toolParent = Split-Path -Parent $toolDir
+                        if ($toolParent -and -not (Test-Path -LiteralPath $toolParent)) {
+                            New-Item -ItemType Directory -Path $toolParent -Force | Out-Null
+                        }
+                        $syncOk = $true
+                        if (Test-Path -LiteralPath (Join-Path $toolDir ".git")) {
+                            Write-Info "Updating existing $($mod['id']) in $toolDir..."
+                            & $gitCmd.Source -C $toolDir pull --ff-only
+                            if ($LASTEXITCODE -ne 0) { $syncOk = $false }
+                        } else {
+                            Write-Info "Cloning $repoUrl into $toolDir..."
+                            & $gitCmd.Source clone --depth 1 $repoUrl $toolDir
+                            if ($LASTEXITCODE -ne 0) { $syncOk = $false }
+                        }
+                        if (-not $syncOk) {
+                            Write-Warn "Failed to clone/update $repoUrl."
+                            $pendingManualHints.Add("Context Viewer: clone $repoUrl into `"$toolDir`" and run 'node cli.js install'")
+                        } else {
+                            Write-Info "Running 'node cli.js install' in $toolDir (will not kill running Antigravity)..."
+                            Push-Location $toolDir
+                            try {
+                                & $nodeCmd.Source cli.js install
+                                $installCode = $LASTEXITCODE
+                            } finally {
+                                Pop-Location
+                            }
+                            if ($installCode -eq 0) {
+                                Write-Ok "Installed $($mod['id']) from $toolDir"
+                                $appliedItems.Add("[$id] $($mod['id']) -> $toolDir")
+                                $pendingManualHints.Add("Context Viewer: completely quit Antigravity (including system tray) and reopen, then verify with 'node cli.js status' in `"$toolDir`"")
+                            } else {
+                                Write-Warn "'node cli.js install' exited with $installCode."
+                                $pendingManualHints.Add("Context Viewer: run 'node cli.js check' and 'node cli.js install' manually in `"$toolDir`"")
+                            }
+                        }
                     }
                 }
             }

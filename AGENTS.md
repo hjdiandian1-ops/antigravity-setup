@@ -2,9 +2,9 @@
 
 当用户在新设备的 Antigravity 对话框中贴入本仓库链接并要求“一键安装 / 同步配置”时，请严格按以下步骤执行：
 
-## 1. 向用户展示 1–6 模块清单并确认选择
+## 1. 向用户展示 1–7 模块清单并确认选择
 
-不要未经询问直接全量覆盖本机配置。先列出以下 6 个可选配置项，请用户回复要安装的编号（支持 `all` 全选或如 `1,2,3` 组合）：
+不要未经询问直接全量覆盖本机配置。先列出以下 7 个可选配置项，请用户回复要安装的编号（支持 `all` 全选或如 `1,2,3,7` 组合）：
 
 1. **全局中文语言规范 Rule** (`config/rules/chinese-language.md` → `~/.gemini/config/rules/chinese-language.md`)
 2. **通用工程与安全规范 Rule** (`config/rules/global-rules.md` → `~/.gemini/config/rules/global-rules.md`)
@@ -12,6 +12,7 @@
 4. **官方插件 Chrome DevTools** (`antigravity-plugins-official/plugin/chrome-devtools-plugin`)
 5. **官方插件 Gemini API** (`antigravity-plugins-official/plugin/gemini-api`)
 6. **内置 Swarm 开关与全局 MCP 模板**（启用内置 `swarm`；若 `~/.gemini/config/mcp_config.json` 不存在或为空则写入空模板，已有非空配置则原样保留）
+7. **Antigravity Context Viewer (`AGY-Context`)**（克隆 `https://github.com/elviscjn-cjn/antigravity-context-viewer` 到 `~/.gemini/tools/antigravity-context-viewer`，提供上下文用量、额度看板与生成速度监控）
 
 ## 2. 部署文件类与配置类模块（1、2、3、6 中的 MCP）
 
@@ -20,7 +21,7 @@
      ```powershell
      .\install.ps1 -Modules "<用户选择的编号或all>" -SkipPlugins
      ```
-     （远程方式：设置 `$env:AGY_SETUP_REPO = "<owner>/<repo>"` 与 `$env:AGY_SETUP_MODULES = "<选择>"`，然后通过 `irm ... | iex` 执行，可追加 `$env:AGY_SETUP_SKIP_PLUGINS = "1"`。）
+     （远程方式：设置 `$env:AGY_SETUP_MODULES = "<选择>"` 与 `$env:AGY_SETUP_SKIP_PLUGINS = "1"`，然后通过 `irm https://raw.githubusercontent.com/hjdiandian1-ops/antigravity-setup/main/install.ps1 | iex` 执行。）
    - **macOS / Linux (Bash)**：
      ```bash
      bash install.sh --modules "<用户选择的编号或all>" --skip-plugins
@@ -45,7 +46,23 @@
   - 模块 `5`：`agy plugin install gemini-api@antigravity-plugins-official`
   - 模块 `6`：`agy plugin enable swarm`
 
-## 4. 安全与隐私红线
+## 4. 安装 Antigravity Context Viewer（模块 7）
+
+若用户选择了模块 `7`（依赖本机已安装 `git` 与 `node`）：
+
+- 该项目内置纯原生 Node.js ASAR 引擎，**无需执行 `npm install`**。
+- **Windows / Linux**：若未通过安装脚本处理，可克隆至 `~/.gemini/tools/antigravity-context-viewer` 后运行 `node cli.js install`。**严禁在 Antigravity 对话内强杀 `Antigravity.exe` 进程**；安装完成后必须提示用户手动完全退出所有 Antigravity 窗口（含系统托盘图标中的“退出”）并重新打开，再运行 `node cli.js status` 验证。
+- **macOS**：为保护客户端应用包签名与 `ElectronAsarIntegrity`，**不要直接改写 `app.asar`**；先运行 `node cli.js check`，再引导用户在终端启动免改盘守护模式 `node cli.js watch`。
+
+## 5. 可选后续步骤：迁移其他 AI 编码工具配置（`migrate-agent-settings`）
+
+完成上述基础配置后，主动询问用户新设备是否还装有 **Claude Code、Cursor、Codex 或 Gemini CLI**。若需要合并迁移这些工具里的 MCP 服务器、Skills、斜杠命令、子 Agent 与规则文件，请调用内置 **`migrate-agent-settings`** 技能并严格遵守以下要求：
+
+1. 第一步先只做**只读扫描**，把发现的配置清单以及将跳过的内容汇总给用户确认，等用户确认后再执行写入；
+2. 绝对不要修改、移动或删除原工具的任何源文件；
+3. 对话中严禁明文打印任何 API Key、Token 等敏感凭据。
+
+## 6. 安全与隐私红线
 
 - **严禁**将本机真实的 `config.json` 原文件、API Key、Token、账号凭据、设备主机名、设备 ID 或本地用户绝对路径提交到本仓库。
 - 若需从老设备回写更新仓库配置，必须使用 `scripts/sync-from-local.ps1` 或 `scripts/sync-from-local.sh`（按 `manifest.json` 白名单脱敏导出并自动运行隐私扫描）。

@@ -20,5 +20,13 @@
       "moduleId": "6",
       "enabled": true
     }
-  }
+  },
+  "externalTools": [
+    {
+      "moduleId": "7",
+      "name": "antigravity-context-viewer",
+      "repository": "https://github.com/elviscjn-cjn/antigravity-context-viewer",
+      "requires": ["git", "node"]
+    }
+  ]
 }

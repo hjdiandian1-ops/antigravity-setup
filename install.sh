@@ -32,7 +32,7 @@ usage() {
 
 选项:
   --modules <list>      指定要安装的模块编号，如 "1,2,3" 或 "all"
-  --all                 安装全部 1-6 模块
+  --all                 安装全部 1-7 模块
   --dry-run             仅预演，不修改任何目标文件
   --target-dir <dir>    指定目标配置目录 (默认: ~/.gemini/config)
   --repo <owner/repo>   远程模式 GitHub 仓库 (默认读取 AGY_SETUP_REPO)
@@ -167,7 +167,7 @@ parse_selection() {
     return 1
   fi
   if [ "$lower" = "all" ]; then
-    printf '1 2 3 4 5 6\n'
+    printf '1 2 3 4 5 6 7\n'
     return 0
   fi
   local normalized
@@ -176,14 +176,14 @@ parse_selection() {
   local tok
   for tok in $normalized; do
     case "$tok" in
-      1|2|3|4|5|6)
+      1|2|3|4|5|6|7)
         case " $out " in
           *" $tok "*) ;;
           *) out="${out}${out:+ }$tok" ;;
         esac
         ;;
       *)
-        err "无效的模块编号: '$tok'（仅支持 1-6 或 all）"
+        err "无效的模块编号: '$tok'（仅支持 1-7 或 all）"
         return 1
         ;;
     esac
@@ -194,7 +194,7 @@ parse_selection() {
 
 SELECTED_LIST=""
 if [ "$ALL_FLAG" = "1" ]; then
-  SELECTED_LIST="1 2 3 4 5 6"
+  SELECTED_LIST="1 2 3 4 5 6 7"
 elif [ -n "$MODULES" ]; then
   SELECTED_LIST="$(parse_selection "$MODULES")"
 else
@@ -207,6 +207,7 @@ else
   printf '  [4] 官方插件 Chrome DevTools\n'
   printf '  [5] 官方插件 Gemini API\n'
   printf '  [6] 内置 Swarm 开关与全局 MCP 模板\n'
+  printf '  [7] Antigravity Context Viewer (AGY-Context 上下文监控)\n'
   printf '==========================================================\n'
 
   if [ ! -r /dev/tty ] && [ ! -t 0 ]; then
@@ -562,6 +563,60 @@ for id in $SELECTED_LIST; do
           tr -d '\r' < "${SOURCE_ROOT}/config/mcp/mcp_config.template.json" > "$MCP_DST"
           ok "已初始化 MCP 模板: $MCP_DST"
           append_summary "[6] mcp_config.json -> $MCP_DST"
+        fi
+      fi
+      ;;
+    7)
+      info "处理模块 [7] Antigravity Context Viewer (AGY-Context 上下文监控)..."
+      CV_REPO="https://github.com/elviscjn-cjn/antigravity-context-viewer"
+      TOOL_DIR="$(dirname "$TARGET_DIR")/tools/antigravity-context-viewer"
+      OS_NAME="$(uname -s 2>/dev/null || echo Unknown)"
+      if [ "$SKIP_PLUGINS" = "1" ]; then
+        warn "已指定 --skip-plugins，跳过安装 antigravity-context-viewer"
+        if [ "$OS_NAME" = "Darwin" ]; then
+          append_hint "Context Viewer (macOS 推荐免改盘): git clone --depth 1 $CV_REPO \"$TOOL_DIR\" && cd \"$TOOL_DIR\" && node cli.js watch"
+        else
+          append_hint "Context Viewer: git clone --depth 1 $CV_REPO \"$TOOL_DIR\" && cd \"$TOOL_DIR\" && node cli.js install"
+        fi
+      elif [ "$DRY_RUN" = "1" ]; then
+        if [ "$OS_NAME" = "Darwin" ]; then
+          info "[DryRun] 将克隆 $CV_REPO 到 $TOOL_DIR 并运行 node cli.js check (macOS 推荐免改盘 watch)"
+        else
+          info "[DryRun] 将克隆 $CV_REPO 到 $TOOL_DIR 并运行 node cli.js install"
+        fi
+        append_summary "[7] Antigravity Context Viewer (DryRun)"
+      elif ! command -v git >/dev/null 2>&1 || ! command -v node >/dev/null 2>&1; then
+        warn "未检测到 git 或 node，跳过自动安装 antigravity-context-viewer"
+        append_hint "Context Viewer (需 git 与 node): git clone --depth 1 $CV_REPO \"$TOOL_DIR\" && cd \"$TOOL_DIR\" && node cli.js check"
+      else
+        mkdir -p "$(dirname "$TOOL_DIR")"
+        SYNC_OK="1"
+        if [ -d "${TOOL_DIR}/.git" ]; then
+          info "更新已有 antigravity-context-viewer: $TOOL_DIR"
+          git -C "$TOOL_DIR" pull --ff-only || SYNC_OK="0"
+        else
+          info "克隆 $CV_REPO 到 $TOOL_DIR..."
+          git clone --depth 1 "$CV_REPO" "$TOOL_DIR" || SYNC_OK="0"
+        fi
+        if [ "$SYNC_OK" != "1" ]; then
+          warn "克隆或更新 $CV_REPO 失败"
+          append_hint "Context Viewer: 手动克隆 $CV_REPO 到 \"$TOOL_DIR\" 后运行 node cli.js check"
+        else
+          (cd "$TOOL_DIR" && node cli.js check) || true
+          if [ "$OS_NAME" = "Darwin" ]; then
+            ok "已就绪 (macOS 为保护客户端签名，未自动修改 app.asar): $TOOL_DIR"
+            append_summary "[7] Antigravity Context Viewer -> $TOOL_DIR (待启动 watch)"
+            append_hint "Context Viewer (macOS 推荐免改盘守护): cd \"$TOOL_DIR\" && node cli.js watch（如需持久化可手动执行 node cli.js install）"
+          else
+            if (cd "$TOOL_DIR" && node cli.js install); then
+              ok "已安装 antigravity-context-viewer: $TOOL_DIR"
+              append_summary "[7] Antigravity Context Viewer -> $TOOL_DIR"
+              append_hint "Context Viewer: 请完全退出所有 Antigravity 窗口并重开，随后在 \"$TOOL_DIR\" 运行 node cli.js status 验证"
+            else
+              warn "node cli.js install 执行失败，请手动检查"
+              append_hint "Context Viewer: 进入 \"$TOOL_DIR\" 手动运行 node cli.js check 与 node cli.js install"
+            fi
+          fi
         fi
       fi
       ;;
