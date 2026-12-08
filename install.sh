@@ -98,14 +98,28 @@ download_file() {
   local dest_path="$2"
   local url="https://raw.githubusercontent.com/${REPO}/${REF}/${rel_path}"
   mkdir -p "$(dirname "$dest_path")"
-  if command -v curl >/dev/null 2>&1; then
-    curl -fsSL "$url" -o "$dest_path"
-  elif command -v wget >/dev/null 2>&1; then
-    wget -qO "$dest_path" "$url"
-  else
-    err "远程下载需要 curl 或 wget，请先安装其中之一。"
-    exit 1
-  fi
+  local attempt=1
+  while [ "$attempt" -le 3 ]; do
+    if command -v curl >/dev/null 2>&1; then
+      if curl -fsSL --connect-timeout 15 "$url" -o "$dest_path"; then
+        return 0
+      fi
+    elif command -v wget >/dev/null 2>&1; then
+      if wget -qO "$dest_path" "$url"; then
+        return 0
+      fi
+    else
+      err "远程下载需要 curl 或 wget，请先安装其中之一。"
+      exit 1
+    fi
+    if [ "$attempt" -eq 3 ]; then
+      err "下载失败: $url"
+      return 1
+    fi
+    warn "下载失败 (第 ${attempt}/3 次)，即将重试: $rel_path"
+    sleep "$attempt"
+    attempt=$((attempt + 1))
+  done
 }
 
 SCRIPT_DIR=""

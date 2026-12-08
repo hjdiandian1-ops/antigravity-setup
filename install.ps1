@@ -176,7 +176,16 @@ function Download-RemoteFile {
     if ($parent -and -not (Test-Path -LiteralPath $parent)) {
         New-Item -ItemType Directory -Path $parent -Force | Out-Null
     }
-    Invoke-WebRequest -Uri $uri -OutFile $DestPath -UseBasicParsing
+    for ($attempt = 1; $attempt -le 3; $attempt++) {
+        try {
+            Invoke-WebRequest -Uri $uri -OutFile $DestPath -DisableKeepAlive -UseBasicParsing
+            return
+        } catch {
+            if ($attempt -eq 3) { throw }
+            Write-Warn "Download failed (attempt $attempt/3), retrying: $RelativePath"
+            Start-Sleep -Seconds $attempt
+        }
+    }
 }
 
 function Ensure-SourceFile {
