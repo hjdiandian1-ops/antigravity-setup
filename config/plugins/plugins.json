@@ -1,0 +1,24 @@
+{
+  "marketplacePlugins": [
+    {
+      "moduleId": "4",
+      "name": "chrome-devtools-plugin",
+      "marketplace": "antigravity-plugins-official",
+      "cliTarget": "chrome-devtools-plugin@antigravity-plugins-official",
+      "catalogId": "antigravity-plugins-official/plugin/chrome-devtools-plugin"
+    },
+    {
+      "moduleId": "5",
+      "name": "gemini-api",
+      "marketplace": "antigravity-plugins-official",
+      "cliTarget": "gemini-api@antigravity-plugins-official",
+      "catalogId": "antigravity-plugins-official/plugin/gemini-api"
+    }
+  ],
+  "builtinPlugins": {
+    "swarm": {
+      "moduleId": "6",
+      "enabled": true
+    }
+  }
+}

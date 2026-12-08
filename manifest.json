@@ -1,0 +1,70 @@
+{
+  "version": "1.0.0",
+  "defaultRepo": "hjdiandian1-ops/antigravity-setup",
+  "defaultRef": "main",
+  "userSettingsWhitelist": [
+    "artifactReviewMode",
+    "autoExecutionPolicy",
+    "enableTerminalSandbox",
+    "nonWorkspaceFileAccessPolicy",
+    "permissionPreset",
+    "remoteControlEnabled",
+    "themeMode",
+    "useAiCredits"
+  ],
+  "modules": {
+    "1": {
+      "id": "rule-chinese",
+      "name": "全局中文语言规范 Rule",
+      "description": "默认使用简体中文交流、编写计划、文档与代码注释（保留技术术语原文）",
+      "type": "file",
+      "source": "config/rules/chinese-language.md",
+      "target": "rules/chinese-language.md"
+    },
+    "2": {
+      "id": "rule-global",
+      "name": "通用工程与安全规范 Rule",
+      "description": "先定方案再改大代码、最小改动原则、严禁硬编码密钥、验证与交付规范",
+      "type": "file",
+      "source": "config/rules/global-rules.md",
+      "target": "rules/global-rules.md"
+    },
+    "3": {
+      "id": "user-settings",
+      "name": "用户偏好 userSettings",
+      "description": "深度合并 Turbo 权限、自动执行策略、浅色主题与 Remote Control 等偏好（保留目标设备现有键）",
+      "type": "userSettings",
+      "source": "config/settings/user-settings.json",
+      "target": "config.json"
+    },
+    "4": {
+      "id": "plugin-chrome-devtools",
+      "name": "官方插件 Chrome DevTools",
+      "description": "安装官方 Chrome DevTools 调试与性能分析插件",
+      "type": "marketplacePlugin",
+      "pluginName": "chrome-devtools-plugin",
+      "marketplace": "antigravity-plugins-official",
+      "cliTarget": "chrome-devtools-plugin@antigravity-plugins-official",
+      "catalogId": "antigravity-plugins-official/plugin/chrome-devtools-plugin"
+    },
+    "5": {
+      "id": "plugin-gemini-api",
+      "name": "官方插件 Gemini API",
+      "description": "安装官方 Gemini API 开发文档与 CLI 技能插件",
+      "type": "marketplacePlugin",
+      "pluginName": "gemini-api",
+      "marketplace": "antigravity-plugins-official",
+      "cliTarget": "gemini-api@antigravity-plugins-official",
+      "catalogId": "antigravity-plugins-official/plugin/gemini-api"
+    },
+    "6": {
+      "id": "swarm-and-mcp",
+      "name": "内置 Swarm 开关与全局 MCP 模板",
+      "description": "启用内置 swarm 插件，并在不存在或为空时初始化 mcp_config.json 模板",
+      "type": "swarmAndMcp",
+      "builtinPlugin": "swarm",
+      "source": "config/mcp/mcp_config.template.json",
+      "target": "mcp_config.json"
+    }
+  }
+}

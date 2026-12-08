@@ -1,0 +1,10 @@
+.env
+.env.*
+*.pem
+*.key
+*.secret
+.backups/
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
