@@ -145,14 +145,17 @@ function Parse-ModuleSelection {
     if ([string]::IsNullOrWhiteSpace($trimmed)) {
         return $null
     }
-    if ($trimmed.ToLowerInvariant() -eq "all") {
+    if ($trimmed.ToLowerInvariant() -eq "all" -or $trimmed -eq "0") {
         return @("1", "2", "3", "4", "5", "6", "7")
     }
     $tokens = $trimmed -split '[\s,;]+' | Where-Object { $_ -ne "" }
     $selected = New-Object System.Collections.Generic.List[string]
     foreach ($t in $tokens) {
+        if ($t -eq "0") {
+            return @("1", "2", "3", "4", "5", "6", "7")
+        }
         if ($t -notin @("1", "2", "3", "4", "5", "6", "7")) {
-            throw "Invalid module id: '$t' (only 1-7 or all are supported)"
+            throw "Invalid module id: '$t' (only 0, 1-7, or all are supported)"
         }
         if (-not $selected.Contains($t)) {
             $selected.Add($t)
@@ -239,7 +242,8 @@ try {
         Write-Host ""
         Write-Host "================ Antigravity One-Click Setup ================" -ForegroundColor White
         Write-Host "Target directory: $TargetDir"
-        Write-Host "Select modules to install (e.g. 1,2,3 or all):"
+        Write-Host "Select modules to install (press Enter or 0 for all, or e.g. 1,2,3):"
+        Write-Host "  [0] ALL OF THE ABOVE (Recommended: install modules 1-7)" -ForegroundColor Green
         foreach ($id in @("1", "2", "3", "4", "5", "6", "7")) {
             $m = $manifest["modules"][$id]
             Write-Host ("  [{0}] {1} - {2}" -f $id, $m["name"], $m["description"])
@@ -247,10 +251,14 @@ try {
         Write-Host "=============================================================" -ForegroundColor White
 
         while ($true) {
-            $answer = Read-Host "Enter selection (all, 1,2,3, or q to quit)"
-            if ($null -eq $answer -or $answer.Trim().ToLowerInvariant() -eq "q") {
+            $answer = Read-Host "Enter selection [Default: 0 (All 1-7), or e.g. 1,2,3, q to quit]"
+            if ($null -ne $answer -and $answer.Trim().ToLowerInvariant() -eq "q") {
                 Write-Warn "Installation cancelled."
                 exit 0
+            }
+            if ([string]::IsNullOrWhiteSpace($answer)) {
+                $selectedIds = @("1", "2", "3", "4", "5", "6", "7")
+                break
             }
             try {
                 $parsed = Parse-ModuleSelection -InputText $answer
@@ -258,7 +266,7 @@ try {
                     $selectedIds = $parsed
                     break
                 }
-                Write-Warn "Input cannot be empty. Enter 1-7 or all."
+                Write-Warn "Enter 0 (all), 1-7 combination, or press Enter for all."
             } catch {
                 Write-Warn $_.Exception.Message
             }

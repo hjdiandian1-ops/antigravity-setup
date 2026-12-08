@@ -31,7 +31,7 @@ usage() {
 用法: install.sh [选项]
 
 选项:
-  --modules <list>      指定要安装的模块编号，如 "1,2,3" 或 "all"
+  --modules <list>      指定要安装的模块编号，如 "0"(全选)、"1,2,3" 或 "all"
   --all                 安装全部 1-7 模块
   --dry-run             仅预演，不修改任何目标文件
   --target-dir <dir>    指定目标配置目录 (默认: ~/.gemini/config)
@@ -166,7 +166,7 @@ parse_selection() {
   if [ -z "$lower" ]; then
     return 1
   fi
-  if [ "$lower" = "all" ]; then
+  if [ "$lower" = "all" ] || [ "$lower" = "0" ]; then
     printf '1 2 3 4 5 6 7\n'
     return 0
   fi
@@ -176,6 +176,10 @@ parse_selection() {
   local tok
   for tok in $normalized; do
     case "$tok" in
+      0)
+        printf '1 2 3 4 5 6 7\n'
+        return 0
+        ;;
       1|2|3|4|5|6|7)
         case " $out " in
           *" $tok "*) ;;
@@ -183,7 +187,7 @@ parse_selection() {
         esac
         ;;
       *)
-        err "无效的模块编号: '$tok'（仅支持 1-7 或 all）"
+        err "无效的模块编号: '$tok'（仅支持 0、1-7 或 all）"
         return 1
         ;;
     esac
@@ -200,7 +204,8 @@ elif [ -n "$MODULES" ]; then
 else
   printf '\n================ Antigravity 一键配置安装 ================\n'
   printf '目标配置目录: %s\n' "$TARGET_DIR"
-  printf '请选择要安装的配置项（输入编号如 1,2,3 或输入 all 全选）：\n'
+  printf '请选择要安装的配置项（直接回车或输入 0/all 全选，也可输入如 1,2,3）：\n'
+  printf '  [0] 以上全都要（推荐，一键安装全部 1-7 项）\n'
   printf '  [1] 全局中文语言规范 Rule\n'
   printf '  [2] 通用工程与安全规范 Rule\n'
   printf '  [3] 用户偏好 userSettings（深度合并，保留已有键）\n'
@@ -216,7 +221,7 @@ else
   fi
 
   while true; do
-    printf '请输入选择 (如 all 或 1,2,3，输入 q 退出): '
+    printf '请输入选择 [直接回车默认全选 0，或输入 1,2,3，输入 q 退出]: '
     if [ -r /dev/tty ]; then
       IFS= read -r answer </dev/tty
     else
@@ -226,6 +231,10 @@ else
     if [ "$answer_trim" = "q" ]; then
       warn "已取消安装。"
       exit 0
+    fi
+    if [ -z "$answer_trim" ]; then
+      SELECTED_LIST="1 2 3 4 5 6 7"
+      break
     fi
     if SELECTED_LIST="$(parse_selection "$answer")"; then
       break

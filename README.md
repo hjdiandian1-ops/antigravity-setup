@@ -13,6 +13,7 @@
 
 | 编号 | 模块名称 | 说明 | 目标位置 / 动作 |
 | :--- | :--- | :--- | :--- |
+| `[0]` | **以上全都要（推荐）** | 交互菜单中**直接按回车**或输入 `0` / `all`，一键全量配置下面 `1–7` 项 | 全量执行 `1–7` |
 | `[1]` | 全局中文语言规范 Rule | 默认使用简体中文交流、编写计划与代码注释（保留技术术语原文） | `~/.gemini/config/rules/chinese-language.md` |
 | `[2]` | 通用工程与安全规范 Rule | 先定方案再改大代码、最小改动原则、严禁硬编码密钥、验证交付规范 | `~/.gemini/config/rules/global-rules.md` |
 | `[3]` | 用户偏好 `userSettings` | 深度合并权限、自动执行、主题与 Remote Control 等 8 项偏好，完整保留目标机已有键 | `~/.gemini/config/config.json` |
@@ -29,13 +30,19 @@
 
 ### 方式一：在 Antigravity 对话框直接一键配置（推荐）
 
-在新设备的 Antigravity 对话框中，直接粘贴以下提示词：
+**小白一键全装（我全都要，不用再选 1–7）：**
 
 ```text
-请阅读 https://github.com/hjdiandian1-ops/antigravity-setup 仓库的 AGENTS.md，帮我一键配置本机 Antigravity（先让我选择 1-7 配置项）。
+请阅读 https://github.com/hjdiandian1-ops/antigravity-setup 仓库的 AGENTS.md，帮我一键全量安装配置 1-7 项（我全都要），并帮我只读扫描一下本机是否有 Claude Code/Cursor/Codex/Gemini CLI 配置可迁移。
 ```
 
-Agent 会读取仓库中的 `AGENTS.md`，引导你勾选 `1-7` 模块，自动备份并安全合并本地配置文件，对官方插件弹出可视化安装卡片，并按平台安全引导安装 Context Viewer。
+**按需挑选（先看清单再选 `0` 或 `1-7` 组合）：**
+
+```text
+请阅读 https://github.com/hjdiandian1-ops/antigravity-setup 仓库的 AGENTS.md，帮我配置本机 Antigravity（先让我选择 0 或 1-7 配置项）。
+```
+
+Agent 会读取仓库中的 `AGENTS.md`，自动备份并安全合并本地配置文件，对官方插件弹出可视化安装卡片，并按平台安全引导安装 Context Viewer。
 
 ---
 
@@ -43,37 +50,41 @@ Agent 会读取仓库中的 `AGENTS.md`，引导你勾选 `1-7` 模块，自动�
 
 #### Windows (PowerShell 5.1 / PowerShell 7+)
 
-交互式选择 `1-7` 模块（支持输入 `all` 或 `1,2,3,7`）：
+**一键全装 1-7（最省事）：**
+
+```powershell
+$env:AGY_SETUP_ALL="1"; irm https://raw.githubusercontent.com/hjdiandian1-ops/antigravity-setup/main/install.ps1 | iex
+```
+
+交互式选择（直接按回车默认选 `[0]` 全装，或输入如 `1,2,3`）：
 
 ```powershell
 irm https://raw.githubusercontent.com/hjdiandian1-ops/antigravity-setup/main/install.ps1 | iex
 ```
 
-非交互指定模块（例如全选或仅选 `1,2,3`）：
+仅安装指定模块（如 `1,2,3`）：
 
 ```powershell
-# 全选 1-7
-$env:AGY_SETUP_ALL="1"; irm https://raw.githubusercontent.com/hjdiandian1-ops/antigravity-setup/main/install.ps1 | iex
-
-# 仅安装 1,2,3
 $env:AGY_SETUP_MODULES="1,2,3"; irm https://raw.githubusercontent.com/hjdiandian1-ops/antigravity-setup/main/install.ps1 | iex
 ```
 
 #### macOS / Linux (Bash)
 
-交互式选择 `1-7` 模块：
+**一键全装 1-7（最省事）：**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/hjdiandian1-ops/antigravity-setup/main/install.sh | bash -s -- --all
+```
+
+交互式选择（直接按回车默认选 `[0]` 全装，或输入如 `1,2,3`）：
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/hjdiandian1-ops/antigravity-setup/main/install.sh | bash
 ```
 
-非交互指定模块：
+仅安装指定模块（如 `1,2,3`）：
 
 ```bash
-# 全选 1-7
-curl -fsSL https://raw.githubusercontent.com/hjdiandian1-ops/antigravity-setup/main/install.sh | bash -s -- --all
-
-# 仅安装 1,2,3
 curl -fsSL https://raw.githubusercontent.com/hjdiandian1-ops/antigravity-setup/main/install.sh | bash -s -- --modules 1,2,3
 ```
 
